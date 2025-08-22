@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mystery Live — Build‑Your‑Own Murder Mystery</title>
+  <style>
+    :root {
+      --bg: #0f172a;        /* slate-900 */
+      --panel: #0b1225;     /* deep navy */
+      --muted: #94a3b8;     /* slate-400 */
+      --ink: #e2e8f0;       /* slate-200 */
+      --brand: #22d3ee;     /* cyan-400 */
+      --accent: #f472b6;    /* pink-400 */
+      --ok: #34d399;        /* emerald-400 */
+      --warn: #fb923c;      /* orange-400 */
+      --danger: #f43f5e;    /* rose-500 */
+      --chip: #1f2a44;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+      line-height: 1.5;
+    }
+    a { color: var(--brand); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    header { position: sticky; top:0; backdrop-filter: blur(6px);
+      background: rgba(11,18,37,0.85); border-bottom: 1px solid #1f2a44; z-index: 20; }
+    .row { display:flex; gap:12px; flex-wrap: wrap; align-items:center; }
+    .title { display:flex; align-items:center; gap:12px; }
+    .mark { width:36px; height:36px; border-radius:12px; background:#111827;
+      color:#fff; display:grid; place-items:center; font-weight:700; }
+    .tabs button {
+      padding:8px 14px; border-radius:12px; border:1px solid #243153; background:#0b1225; color:#cbd5e1;
+      cursor:pointer; transition:.15s;
+    }
+    .tabs button.active { background:#111a33; border-color:#334b7a; color:#fff; box-shadow: 0 0 0 2px #111a33; }
+    .grid { display:grid; grid-template-columns: 320px 1fr 320px; gap:16px; }
+    @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: linear-gradient(180deg, #0b1225 0%, #0a1020 100%);
+      border: 1px solid #1f2a44; border-radius: 16px; padding: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+    h2 { margin: 6px 0 10px; font-size: 18px; }
+    h3 { margin: 10px 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing:.08em; }
+    label { font-size: 12px; color: var(--muted); display:block; margin-bottom:4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #223257;
+      background: #0b1328; color: var(--ink);
+    }
+    button.primary {
+      background: linear-gradient(180deg, #22d3ee, #0ea5b7);
+      color:#05131a; font-weight:700; border:none; border-radius: 12px; padding:10px 14px; cursor:pointer;
+    }
+    button.ghost { background:#0b1225; border:1px solid #1f2a44; color:#cbd5e1; border-radius:10px; padding:8px 12px; cursor:pointer;}
+    .chip { background: var(--chip); border:1px solid #26355e; border-radius:999px; padding:2px 10px; display:inline-flex; gap:6px; align-items:center; }
+    .list { display:flex; flex-direction: column; gap:8px; }
+    .small { font-size:12px; color: var(--muted); }
+    .log { background:#070c1a; border:1px solid #1b2a4f; border-radius: 12px; padding: 10px; height: 280px; overflow:auto; white-space: pre-wrap; }
+    .log .you { color:#a7f3d0; }
+    .log .npc { color:#fda4af; }
+    .log .system { color:#93c5fd; }
+    .log .partner { color:#fde68a; }
+    .kpis { display:flex; gap:8px; flex-wrap:wrap; }
+    .kpis .box { background:#0b1225; border:1px solid #1f2a44; padding:10px 12px; border-radius:12px; }
+    .two { display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+    .add-row { display:flex; gap:8px; }
+    .subarea { display:flex; gap:8px; align-items:center; margin:4px 0; }
+    .badge { display:inline-block; padding:2px 8px; background:#0b1225; border:1px solid #223257; border-radius:999px; font-size:12px; color:#cbd5e1; }
+    .footer { text-align:center; color:var(--muted); font-size:12px; padding:16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container row" style="justify-content: space-between; padding: 10px 20px;">
+      <div class="title">
+        <div class="mark">MM</div>
+        <div>
+          <div style="font-weight:700;">Mystery Live</div>
+          <div class="small">Build‑Your‑Own Murder Mystery (Browser‑only prototype)</div>
+        </div>
+      </div>
+      <div class="tabs row">
+        <button id="tab-investigate" class="active">🕵️ Investigate</button>
+        <button id="tab-case">🗂️ Case Setup</button>
+        <button id="tab-journal">📒 Journal</button>
+        <button id="tab-stream">📺 Stream</button>
+      </div>
+    </div>
+  </header>
+  <div class="container" style="padding-top:18px;">
+    <div class="grid">
+      <!-- Left column: controls / case setup -->
+      <aside>
+        <div class="card">
+          <h2>Case Controls</h2>
+          <div class="two">
+            <div>
+              <label for="seed">Seed</label>
+              <input id="seed" value="PUMPKIN-7K3" />
+            </div>
+            <div>
+              <label for="difficulty">Difficulty</label>
+              <select id="difficulty">
+                <option>Story</option>
+                <option selected>Normal</option>
+                <option>Hard</option>
+              </select>
+            </div>
+          </div>
+          <div class="two" style="margin-top:8px;">
+            <div>
+              <label for="partner">Partner</label>
+              <select id="partner">
+                <option>Morales</option>
+                <option>Chen</option>
+                <option>Patel</option>
+              </select>
+            </div>
+            <div>
+              <label for="theme">Theme</label>
+              <select id="theme">
+                <option selected>Halloween Party</option>
+                <option>Walmart Night Shift</option>
+                <option>Summer Bar & Grill</option>
+                <option>Christmas Gala</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button class="primary" id="btn-start">Start Case</button>
+            <button class="ghost" id="btn-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h2>Cast Builder</h2>
+          <div id="cast-list" class="list"></div>
+          <div class="add-row" style="margin-top:8px;">
+            <button class="ghost" id="btn-add-cast">+ Add Person</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h2>Locations & Sub‑areas</h2>
+          <div id="loc-list" class="list"></div>
+          <div class="add-row" style="margin-top:8px;">
+            <button class="ghost" id="btn-add-loc">+ Add Location</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Middle column: main interaction -->
+      <section>
+        <div class="card">
+          <div class="kpis">
+            <div class="box"><strong>Turn</strong> <span id="kpi-turn" class="badge">1</span></div>
+            <div class="box"><strong>Visible</strong> <span id="kpi-visible" class="badge">0</span></div>
+            <div class="box"><strong>Locked</strong> <span id="kpi-locked" class="badge">0</span></div>
+          </div>
+
+          <h2 style="margin-top:12px;">Actions</h2>
+          <div class="two">
+            <div>
+              <label>Action</label>
+              <select id="action">
+                <option value="interview">Interview (suspect id)</option>
+                <option value="search">Search (location or sub‑area)</option>
+                <option value="examine">Examine (clue id)</option>
+                <option value="accuse">Accuse (suspect id)</option>
+                <option value="ask">Ask (free‑text question)</option>
+              </select>
+            </div>
+            <div>
+              <label>Target / Question</label>
+              <input id="target" placeholder="suspect id / location / clue or type a question" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button class="primary" id="btn-do">Do Action</button>
+            <span class="small">Tips: <span class="badge">interview mark</span> <span class="badge">search "Haunted Basement"</span> <span class="badge">ask Where were you at 11?</span></span>
+          </div>
+
+          <h3>Log</h3>
+          <div id="log" class="log"></div>
+        </div>
+      </section>
+
+      <!-- Right column: journal -->
+      <aside>
+        <div class="card">
+          <h2>Clues</h2>
+          <div id="clue-list" class="list small"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h2>People</h2>
+          <div id="people-list" class="list small"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <h2>Notes</h2>
+          <textarea id="notes" rows="8" placeholder="Your notes… (kept in your browser)"></textarea>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="footer">© 2025 Mystery Live prototype — static browser build. No data leaves your device.</div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
